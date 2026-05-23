@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "stages": {
+    "resource_finder": {
+      "success": true,
+      "completion_marker": "/workspaces/supply-chain-ai-framework-f70e/.resource_finder_complete",
+      "outputs": {
+        "literature_review": "/workspaces/supply-chain-ai-framework-f70e/literature_review.md",
+        "resources_catalog": "/workspaces/supply-chain-ai-framework-f70e/resources.md",
+        "papers_dir": "/workspaces/supply-chain-ai-framework-f70e/papers",
+        "datasets_dir": "/workspaces/supply-chain-ai-framework-f70e/datasets",
+        "code_dir": "/workspaces/supply-chain-ai-framework-f70e/code"
+      },
+      "log_file": "/workspaces/supply-chain-ai-framework-f70e/logs/resource_finder_codex.log",
+      "transcript_file": "/workspaces/supply-chain-ai-framework-f70e/logs/resource_finder_codex_transcript.jsonl",
+      "elapsed_time": 566.5293507575989
+    },
+    "experiment_runner": {
+      "success": true,
+      "return_code": 0,
+      "elapsed_time": 570.1432337760925,
+      "log_file": "/workspaces/supply-chain-ai-framework-f70e/logs/execution_codex.log",
+      "transcript_file": "/workspaces/supply-chain-ai-framework-f70e/logs/execution_codex_transcript.jsonl"
+    }
+  },
+  "work_dir": "/workspaces/supply-chain-ai-framework-f70e"
+}

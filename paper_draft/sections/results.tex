@@ -1,0 +1,77 @@
+\section{Results}
+\label{sec:results}
+
+\para{LLM decisions are observable behavioral data.} \gptfourone returned valid JSON in all 90 decisions. Every response included an order quantity, confidence score, and rationale, so the model produced a complete behavioral trace under the specified interface. \Tabref{tab:main_results} compares GPT decisions with operational baselines. The cost-minimizing baseline has zero regret by construction. The best GPT condition is \textsc{Cash Constrained}, with mean regret 522.43 and mean absolute order deviation 129.70. The \textsc{Direct} prompt has mean regret 675.35. The \textsc{GSCF Context} prompt has mean regret 998.94 and the largest mean order quantity among GPT conditions.
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Actor} & \textbf{Condition} & \textbf{$n$} & \textbf{Mean order} & \textbf{Mean regret} & \textbf{95\% CI regret} & \textbf{Mean abs. dev.} & \textbf{Valid JSON} \\
+\midrule
+Baseline & \costmin & 30 & 145.50 & {\bf 0.00} & [0.00, 0.00] & {\bf 0.00} & 1.00 \\
+Baseline & \trackdemand & 30 & 242.40 & 513.60 & [346.13, 695.11] & 123.70 & 1.00 \\
+Baseline & \basestock & 30 & 302.20 & 687.31 & [431.30, 971.28] & 166.57 & 1.00 \\
+\gptfourone & Cash constrained & 30 & 250.27 & {\bf 522.43} & [362.73, 698.45] & {\bf 129.70} & 1.00 \\
+\gptfourone & Direct & 30 & 291.33 & 675.35 & [407.21, 979.67] & 157.23 & 1.00 \\
+\gptfourone & \gscf context & 30 & 344.83 & 998.94 & [663.13, 1381.84] & 211.47 & 1.00 \\
+Baseline & \noorder & 30 & 0.00 & 5075.54 & [2400.19, 8391.64] & 145.50 & 1.00 \\
+\bottomrule
+\end{tabular}
+}
+\caption{Inventory-audit results across baselines and \gptfourone prompt conditions. Lower regret and lower absolute deviation are better. Best GPT results are in \textbf{bold}; \costmin is the scoring reference.}
+\label{tab:main_results}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figures/regret_by_condition.png}
+    \caption{Regret by actor and prompt condition. \gptfourone produces measurable operational behavior, but regret changes with prompt framing. The \gscf context prompt has the highest mean regret among GPT conditions.}
+    \label{fig:regret}
+\end{figure}
+
+\para{Prompt framing changes operational behavior.} \Tabref{tab:paired_tests} reports paired tests across the same 30 scenarios. The \gscf context prompt produces significantly higher regret than the direct prompt: direct minus \gscf has mean difference $-323.60$ with 95\% CI $[-658.12,-37.66]$ and Wilcoxon $p=0.041$. \gscf context also has higher regret than the cash-constrained prompt, with mean difference 476.51 and $p=0.013$. The difference between direct and cash-constrained prompting is not statistically significant in this audit ($p=0.445$), although the mean difference favors the cash-constrained prompt.
+
+\begin{table}[t]
+\centering
+\resizebox{0.86\textwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Comparison} & \textbf{$n$ pairs} & \textbf{Mean regret diff.} & \textbf{95\% CI} & \textbf{Wilcoxon $p$} \\
+\midrule
+Direct minus \gscf context & 30 & -323.60 & [-658.12, -37.66] & {\bf 0.041} \\
+Direct minus cash constrained & 30 & 152.92 & [-58.12, 387.15] & 0.445 \\
+\gscf context minus cash constrained & 30 & 476.51 & [153.08, 855.09] & {\bf 0.013} \\
+\bottomrule
+\end{tabular}
+}
+\caption{Paired prompt comparisons for regret. Significant comparisons at $p<0.05$ are in \textbf{bold}. The same scenarios are evaluated under each prompt condition.}
+\label{tab:paired_tests}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figures/prompt_sensitivity_scatter.png}
+    \caption{Scenario-level prompt sensitivity. Each point compares paired regret values for the same scenario under different prompt frames. The spread shows that prompt effects are not a constant offset; they interact with operational state.}
+    \label{fig:sensitivity}
+\end{figure}
+
+\para{Prompt effects are scenario-dependent.} \Tabref{tab:pressure} breaks GPT regret out by inventory pressure class. In low-stock cases, the three prompts are similar: 490.00 for cash-constrained, 476.79 for direct, and 476.15 for \gscf context. In balanced cases, all prompts have higher regret, with direct prompting at 1017.33 and \gscf context at 982.12. The main divergence appears in overstock cases. There, the \gscf context prompt reaches mean regret 1538.57, while the cash-constrained prompt remains at 133.05. This is the clearest example of prompt construct instability in the audit: a process-aware service framing appears to encourage excess replenishment when the operational state already has too much inventory.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Pressure class} & \textbf{Cash constrained} & \textbf{Direct} & \textbf{\gscf context} \\
+\midrule
+Balanced & {\bf 944.25} & 1017.33 & 982.12 \\
+Low stock & 490.00 & 476.79 & {\bf 476.15} \\
+Overstock & {\bf 133.05} & 531.93 & 1538.57 \\
+\bottomrule
+\end{tabular}
+\caption{Mean \gptfourone regret by pressure class. Lower is better. Prompt sensitivity is strongest in overstock scenarios.}
+\label{tab:pressure}
+\end{table}
+
+\para{Main empirical lesson.} The audit supports two claims at once. First, LLM-subject behavior is experimentally tractable: actions are parseable and scoreable under a clear task interface. Second, prompt wording is not a cosmetic implementation detail. Under the same model, same scenarios, and same scoring rule, prompt framing changes replenishment behavior by hundreds of expected-cost regret units.

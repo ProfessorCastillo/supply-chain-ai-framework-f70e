@@ -1,0 +1,22 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Supply chain researchers increasingly study organizations in which AI systems do more than summarize data. LLMs can recommend replenishment orders, answer optimization what-if questions, negotiate with suppliers, triage customer exceptions, and route information across planning systems. In these settings, the model is not only a measurement instrument. It can be a behavioral unit whose decisions enter the supply chain itself.
+
+This creates a direct challenge for empirical supply chain management (SCM). Canonical survey, archival, experimental, and simulation designs were built around relatively stable human respondents, passive records, controlled treatments, or explicitly coded simulation rules. A prompted LLM behaves differently. Its action can depend on the exact prompt, context window, model release, sampling parameters, memory, tool access, output schema, and parser. If SCM researchers do not report these elements, then they leave unobserved variation inside the empirical subject.
+
+\para{Our main question.} How should empirical SCM research be reconceptualized when the behavioral unit of analysis may be a prompted LLM or agentic AI system rather than a human manager? We hypothesize that agentic AI invalidates several routine assumptions in traditional empirical designs and requires a framework that treats AI systems as empirical subjects with observable behavioral signatures.
+
+We examine this question with \promptaudit, a compact behavioral audit of \gptfourone inventory decisions. We sample 30 scenarios from the local \walmart dataset and query the same model under three prompt conditions: a direct inventory manager prompt, a \gscf demand-management/order-fulfillment context prompt, and a cash-constrained prompt. We score each action against a bootstrap cost-minimizing order and compare expected-cost regret, absolute order deviation, parse validity, and model-reported confidence. \Figref{fig:regret} and \figref{fig:sensitivity} summarize the core empirical pattern: the model is easy to observe, but its decisions are prompt-sensitive.
+
+The quantitative result is sharp enough to motivate the methodological claim. \gptfourone returned valid JSON for all 90 decisions, so the model produced clean behavioral traces. Yet mean regret changed from 522.43 under the cash-constrained prompt to 998.94 under the \gscf context prompt. The \gscf prompt also increased regret relative to the direct prompt in paired tests (mean difference direct minus \gscf $=-323.60$, Wilcoxon $p=0.041$). This does not show that \gscf framing is bad. It shows that prompt and context are first-order design variables.
+
+Our contributions are:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+    \item We propose an SCM-specific view of AI as empirical subject, separating AI-as-tool, AI-as-proxy, AI-as-decision-maker, and AI-as-subject claims.
+    \item We conduct a real-model behavioral audit of \gptfourone on 30 inventory scenarios and three prompt conditions, producing 90 scored decisions.
+    \item We show that prompt framing changes operational behavior: \gscf context raises mean regret to 998.94, compared with 675.35 for direct prompting and 522.43 for cash-constrained prompting.
+    \item We synthesize a four-level design taxonomy, validity threat typology, and reporting standard for prompt-age SCM studies.
+\end{itemize}
+
+The rest of the paper proceeds as follows. \Secref{sec:related} positions the study relative to LLM-enabled optimization, LLM agents, and robustness audits. \Secref{sec:method} describes the audit design. \Secref{sec:results} reports the empirical results. \Secref{sec:discussion} develops the framework, limitations, and research agenda.

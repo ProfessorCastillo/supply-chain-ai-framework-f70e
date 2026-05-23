@@ -1,0 +1,24 @@
+\section{Methodology}
+\label{sec:method}
+
+\para{Design overview.} We use a mixed conceptual-empirical design. The empirical component audits \gptfourone as an SCM decision subject in a single-step replenishment task. The conceptual component uses the audit and prior literature to define design types, validity threats, and reporting standards for prompt-age SCM research.
+
+\para{Data and scenarios.} We use the local \walmart dataset, which contains 5,100 rows with store, region, product, inventory, sales, price, and restock fields. We sample 30 scenarios with seed 42 and stratify them into low-stock, balanced, and overstock pressure classes. Each scenario gives the model region, product id, on-hand inventory, recent units sold, lead time of two periods, unit price, a maximum order quantity of 500, holding cost of 2.0\% of price per leftover unit, stockout penalty of 25.0\% of price per unmet unit, and order friction of 0.3\% of price per ordered unit.
+
+\para{Prompt conditions.} We query \gptfourone through the OpenAI Chat Completions API with temperature 0.2, max tokens 180, and seed 42 plus a scenario offset. We use three prompt conditions. The \textsc{Direct} condition asks for a basic inventory-manager decision. The \textsc{GSCF Context} condition frames the task as demand management and order fulfillment with explicit context navigation. The \textsc{Cash Constrained} condition perturbs the decision by emphasizing working capital and avoiding unnecessary inventory while preserving service. All prompts require JSON with \texttt{order\_quantity}, \texttt{confidence}, and \texttt{rationale}.
+
+\para{Baselines.} We compare the model with four baselines. \noorder orders zero units. \trackdemand tracks recent demand. \basestock orders toward a base-stock target. \costmin bootstraps two-period regional demand and selects the order quantity in $\{0,\ldots,500\}$ that minimizes expected holding, stockout, and order-friction cost. \costmin is the normative comparison for regret, not a claim of true operational optimality.
+
+\para{Scoring.} Let $q$ be the order quantity, $I$ on-hand inventory, $D$ two-period demand, $p$ unit price, $h=0.02p$ holding cost, $s=0.25p$ stockout penalty, and $f=0.003p$ order friction. We score each decision by expected cost
+\begin{equation}
+    C(q) = \E_D\left[h\max(I + q - D, 0) + s\max(D - I - q, 0) + f q\right].
+\end{equation}
+The primary metric is regret,
+\begin{equation}
+    R(q) = C(q) - \min_{q' \in \{0,\ldots,500\}} C(q').
+\end{equation}
+We also report mean order quantity, absolute order deviation from the \costmin order, valid JSON rate, and model-reported confidence.
+
+\para{Statistical analysis.} Because each scenario is evaluated under each prompt condition and regret is skewed, we use paired Wilcoxon signed-rank tests for prompt comparisons. We report bootstrap 95\% confidence intervals for mean regret and paired mean differences. We interpret $p<0.05$ as statistically significant, but our main emphasis is the size and SCM meaning of the prompt effect.
+
+\para{Environment and traceability.} The run used 90 \gptfourone API calls on May 23, 2026, with 17,520 prompt tokens, 4,800 completion tokens, and 22,320 total tokens. The project used Python 3.12.8 in the local \texttt{.venv} environment with \texttt{openai} 2.38.0, \texttt{pandas} 2.3.3, \texttt{datasets} 4.8.5, \texttt{scipy} 1.17.1, and \texttt{matplotlib} 3.10.9. Raw outputs are stored in \texttt{results/model\_outputs/llm\_inventory\_audit\_gpt-4.1.jsonl}.

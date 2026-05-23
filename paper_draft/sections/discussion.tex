@@ -1,0 +1,52 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\para{Interpretation.} The audit supports the methodological hypothesis. \gptfourone behaves like an observable SCM subject in the sense that it produces structured decisions, confidence scores, and rationales under controlled scenarios. At the same time, it does not behave like a neutral analytical instrument. The \gscf context prompt was designed to make the task more SCM-aware, but it increased average order quantities and regret in overstock scenarios. The correct conclusion is not that \gscf framing is generally harmful. The conclusion is that richer context can change the construct being measured.
+
+\para{A design taxonomy for agentic SCM.} We organize prompt-age empirical SCM into four design types. Behavioral audits treat a prompted model decision as the unit of analysis and use clear operational scoring rules, as in this paper. Agentic simulations study multi-agent behavior in synthetic but behaviorally valid SCM environments, including coordination, bullwhip effects, negotiation, and disruption response. LLM-as-proxy designs use model behavior as a tentative proxy for human decision-maker populations and require human validation before population claims. Longitudinal deployed-agent observation studies live AI systems embedded in operations, using production traces, interventions, outcomes, and incident logs.
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Design type} & \textbf{Unit of analysis} & \textbf{Best use} & \textbf{Main boundary condition} \\
+\midrule
+Behavioral audit & Prompted model decision & Controlled SCM tasks & Needs task ground truth or scoring rule \\
+Agentic simulation & Multi-agent interaction & Coordination and emergence & Needs prompt, memory, topology, seed, and model audits \\
+LLM-as-proxy & Model as population proxy & Pilots and hard-to-recruit populations & Needs human validation \\
+Deployed-agent observation & Live operational AI trace & Adaptation and governance & Needs access, privacy controls, and version traceability \\
+\bottomrule
+\end{tabular}
+}
+\caption{Agent-native empirical designs for SCM research. The design type determines what claim the study can support.}
+\label{tab:taxonomy}
+\end{table}
+
+\para{Validity threats.} \Tabref{tab:threats} summarizes the main threats exposed by the audit and literature. The most important for this paper is prompt construct instability: semantically plausible prompt variants led to different order quantities and regret. Model-version drift is also central because the results apply to \gptfourone as called on May 23, 2026. Operational scoring dependence matters because regret depends on the bootstrap demand and cost assumptions. Proxy validity remains unresolved because we do not compare model decisions with human SCM professionals.
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{0.22\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{Threat} & \textbf{Description} & \textbf{Mitigation} \\
+\midrule
+Prompt construct instability & Wording changes alter the construct measured by the task. & Report exact prompts and run prompt-variant audits. \\
+Model-version drift & API model behavior can change over time. & Record model id, endpoint, date, parameters, and raw outputs. \\
+Context overreach & Added SCM context can bias decisions beyond the intended treatment. & Separate context formation from navigation and ablate context components. \\
+Proxy validity failure & LLM behavior may not match human manager behavior. & Validate against human data before making population claims. \\
+Operational scoring dependence & Conclusions depend on cost model and demand assumptions. & Report scoring equations and sensitivity analyses. \\
+Interface artifacts & Output schemas and parsers can contaminate behavioral data. & Log raw outputs, parser rules, repairs, and invalid rates. \\
+\bottomrule
+\end{tabular}
+}
+\caption{Validity threats for LLM-subject SCM research. The audit directly demonstrates prompt construct instability and operational scoring dependence.}
+\label{tab:threats}
+\end{table}
+
+\para{Reporting standards.} SCM studies where AI is a subject should report eight elements: model identity, prompt protocol, experimental controls, task construction, behavioral trace, robustness audit, validity statement, and reproducibility package. The validity statement is especially important. A behavioral audit supports claims about a model in a task. It does not, by itself, support claims about human managers, long-run supply-chain equilibria, or deployed AI governance.
+
+\para{\gscf research agenda.} The \gscf process model helps locate agentic empirical questions. In customer relationship management, researchers can test whether LLM account agents segment customers consistently and fairly. In customer service management, they can study trade-offs between satisfaction, policy compliance, and cost. In demand management and order fulfillment, they can measure whether prompted agents dampen or amplify variability. In supplier relationship management, they can evaluate negotiation behavior under information-sharing and incentive changes. In returns management, they can study classification, fraud risk, repair, and sustainability trade-offs over time.
+
+\para{Limitations.} This study is a compact behavioral audit, not a full inventory-control benchmark. The \walmart dataset does not provide complete demand histories or human manager decisions. The cost-minimizing baseline depends on bootstrap demand assumptions and selected holding, stockout, and friction rates. We evaluate only \gptfourone and only single-step decisions, so cross-model generality and multi-period effects remain open. The findings should therefore be read as a methodological demonstration with real model outputs, not as a universal ranking of prompt strategies.

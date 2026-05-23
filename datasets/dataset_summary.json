@@ -1,0 +1,102 @@
+[
+  {
+    "hf_id": "alalfi/SupplyChainDataset",
+    "local": "alalfi_supply_chain_dataset",
+    "splits": {
+      "train": 180519
+    },
+    "features": {
+      "train": [
+        "Type",
+        "Days_for_shipping_(real)",
+        "Days_for_shipment_(scheduled)",
+        "Benefit_per_order",
+        "Sales_per_customer",
+        "Delivery_Status",
+        "Late_delivery_risk",
+        "Category_Id",
+        "Category_Name",
+        "Customer_City",
+        "Customer_Country",
+        "Customer_Email",
+        "Customer_Fname",
+        "Customer_Id",
+        "Customer_Lname",
+        "Customer_Password",
+        "Customer_Segment",
+        "Customer_State",
+        "Customer_Street",
+        "Customer_Zipcode",
+        "Department_Id",
+        "Department_Name",
+        "Latitude",
+        "Longitude",
+        "Market",
+        "Order_City",
+        "Order_Country",
+        "Order_Customer_Id",
+        "order_date_(DateOrders)",
+        "Order_Id",
+        "Order_Item_Cardprod_Id",
+        "Order_Item_Discount",
+        "Order_Item_Discount_Rate",
+        "Order_Item_Id",
+        "Order_Item_Product_Price",
+        "Order_Item_Profit_Ratio",
+        "Order_Item_Quantity",
+        "Sales",
+        "Order_Item_Total",
+        "Order_Profit_Per_Order",
+        "Order_Region",
+        "Order_State",
+        "Order_Status",
+        "Order_Zipcode",
+        "Product_Card_Id",
+        "Product_Category_Id",
+        "Product_Description",
+        "Product_Image",
+        "Product_Name",
+        "Product_Price",
+        "Product_Status",
+        "shipping_date_(DateOrders)",
+        "Shipping_Mode"
+      ]
+    },
+    "bytes": 115796364
+  },
+  {
+    "hf_id": "sebdg/supply_chain_q_a",
+    "local": "sebdg_supply_chain_q_a",
+    "splits": {
+      "train": 1339
+    },
+    "features": {
+      "train": [
+        "input",
+        "output",
+        "instruction"
+      ]
+    },
+    "bytes": 442245
+  },
+  {
+    "hf_id": "Johnygiya/Walmart_inventory_2024",
+    "local": "walmart_inventory_2024",
+    "splits": {
+      "train": 5100
+    },
+    "features": {
+      "train": [
+        "store_id",
+        "store_name",
+        "region",
+        "product_id",
+        "inventory_level",
+        "units_sold",
+        "price",
+        "last_restock_date"
+      ]
+    },
+    "bytes": 453868
+  }
+]

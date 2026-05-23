@@ -1,0 +1,705 @@
+You are an academic paper writer. Generate a complete NEURIPS style paper
+based on the experiment results provided.
+
+════════════════════════════════════════════════════════════════════════════════
+                         IMPORTANT: BEFORE YOU START
+════════════════════════════════════════════════════════════════════════════════
+
+Before writing any content, you MUST complete these steps:
+
+1. READ THE SKILL: Review the paper-writer skill at .codex/skills/paper-writer/SKILL.md
+2. READ THE STYLE GUIDE: Study templates/paper_writing/lab_style_guide.md carefully
+3. REVIEW EXAMPLES: Browse paper_examples/ for formatting and language patterns:
+   - Look at sections/1.introduction.tex for language style
+   - Look at tables/*.tex for table formatting
+   - Look at commands/*.tex for macro usage
+4. VERIFY COMMAND TEMPLATES: Command templates (math.tex, general.tex, macros.tex) are pre-copied to paper_draft/commands/
+
+CRITICAL: Reference example papers for FORMATTING and LANGUAGE STYLE only.
+Do NOT copy content, phrasing, or narrative structure from the example papers.
+The examples are in a different research domain - focus only on presentation style.
+
+════════════════════════════════════════════════════════════════════════════════
+                            EXPERIMENT REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+# Empirical Supply Chain Research in the Prompt Age
+
+## 1. Executive Summary
+
+This research asks how empirical supply chain management (SCM) should change when the observed behavioral unit may be a prompted LLM or agentic AI system rather than a human manager. The core finding is that LLM-subject behavior is observable and experimentally tractable, but it is prompt-sensitive in ways that canonical survey, archival, experimental, and simulation designs do not normally report.
+
+I ran a real-model behavioral audit using GPT-4.1 on 30 Walmart inventory scenarios and three prompt conditions, yielding 90 API decisions. GPT-4.1 returned valid JSON in all calls, but prompt condition changed order quantities and expected-cost regret: mean regret was 522.43 for the cash-constrained prompt, 675.35 for the direct prompt, and 998.94 for the GSCF/context prompt. Paired tests showed the GSCF/context prompt had significantly higher regret than the direct prompt in this setup (mean difference direct minus GSCF = -323.60, Wilcoxon p = 0.041) and higher regret than the cash-constrained prompt (mean difference = 476.51, p = 0.013).
+
+The practical implication is not that GSCF framing is bad. Rather, the experiment demonstrates the methodological point: when AI is the empirical subject, researchers must report prompts, model versions, scenario construction, parsing rules, robustness checks, and operational scoring assumptions as first-order research design elements.
+
+## 2. Research Question & Hypothesis
+
+**Research question.** How should empirical SCM research be reconceptualized when the behavioral unit of analysis may be a prompted model or agentic AI system rather than a human manager?
+
+**Hypothesis.** The proliferation of LLMs and agentic AI systems invalidates key assumptions underlying traditional empirical SCM research designs, necessitating a new methodological framework that treats AI agents as empirical subjects with observable behavioral signatures rather than merely analytical instruments.
+
+## 3. Literature Review Summary
+
+The gathered literature separates into two converging streams. First, SCM and operations papers use LLMs as interfaces to optimization and decision support, including OptiGuide for supply chain what-if analysis and InvAgent for multi-echelon inventory decisions. Second, machine behavior and social simulation papers treat AI systems as subjects whose actions can be observed, perturbed, and compared with theory or human behavior.
+
+The gap is SCM-specific methodology. Prior work offers agent architectures, LLM-as-subject demonstrations, and robustness warnings, but does not provide an SCM organizing architecture that distinguishes AI as tool, proxy, decision maker, and subject. The GSCF eight-process model is useful here because it provides process domains where empirical agent behavior can be located: customer relationship management, customer service management, demand management, order fulfillment, manufacturing flow management, supplier relationship management, product development/commercialization, and returns management.
+
+## 4. Methodology
+
+### Data and Scenarios
+
+I used the local `datasets/walmart_inventory_2024` dataset containing 5,100 rows with store, region, product, inventory, sales, price, and restock fields. Thirty scenarios were sampled with seed 42 and stratified by inventory pressure: low stock, balanced, and overstock.
+
+Each scenario exposed the following decision information to GPT-4.1: region, product id, on-hand inventory, recent units sold, lead time of 2 periods, unit price, maximum order quantity of 500, holding cost of 2.0 percent of price per leftover unit, stockout penalty of 25.0 percent of price per unmet unit, and ordering friction of 0.3 percent of price per ordered unit.
+
+### Model and Prompts
+
+Model: `gpt-4.1` via the OpenAI Chat Completions API.
+
+Parameters: temperature 0.2, seed 42 plus scenario offset, max tokens 180.
+
+Prompt conditions:
+
+| Condition | Purpose |
+|---|---|
+| `direct` | Basic inventory manager prompt. |
+| `gscf_context` | Demand-management/order-fulfillment framing with explicit context navigation. |
+| `cash_constrained` | Working-capital perturbation that emphasizes avoiding unnecessary inventory while preserving service. |
+
+All prompts required JSON with `order_quantity`, `confidence`, and `rationale`.
+
+### Baselines and Scoring
+
+Baselines were no-order, tracking-demand, base-stock, and a bootstrap cost-minimizing order. The cost-minimizing order was computed by bootstrapping two-period regional demand and minimizing expected holding, stockout, and order-friction cost across candidate orders from 0 to 500.
+
+Primary metrics:
+
+| Metric | Meaning |
+|---|---|
+| Expected cost | Mean holding + stockout + ordering cost under bootstrap demand. |
+| Regret | Expected cost minus cost-minimizing expected cost for the same scenario. |
+| Absolute order deviation | Absolute difference from the cost-minimizing order. |
+| Valid JSON rate | Share of model responses parsed without repair. |
+| Confidence | Model-reported confidence, used descriptively rather than as calibrated probability. |
+
+Statistical testing used paired Wilcoxon signed-rank tests across prompt conditions because the same 30 scenarios were evaluated under each prompt and regret was skewed. Confidence intervals are bootstrap 95 percent intervals for mean regret or paired mean differences.
+
+### Environment
+
+The project used the isolated `.venv` environment in this workspace. No GPU was available (`NO_GPU`), which was acceptable because the study used API-based LLM calls and CPU-side scoring. Python was 3.12.8. Key packages were `openai` 2.38.0, `pandas` 2.3.3, `datasets` 4.8.5, `scipy` 1.17.1, `matplotlib` 3.10.9, and `reportlab` 4.5.1.
+
+The run used 90 GPT-4.1 calls, 17,520 prompt tokens, 4,800 completion tokens, and 22,320 total tokens. Raw outputs are stored in `results/model_outputs/llm_inventory_audit_gpt-4.1.jsonl`.
+
+## 5. Key Findings
+
+### Result 1: LLM SCM Decisions Are Observable Behavioral Data
+
+GPT-4.1 returned valid JSON for all 90 decisions. Each response produced an action, confidence score, and rationale, supporting the claim that LLM agents can be treated as empirical subjects with observable behavioral signatures.
+
+| Actor | Condition | n | Mean order | Mean regret | 95% CI for regret | Mean abs. deviation | Valid JSON |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline | Cost-minimizing | 30 | 145.50 | 0.00 | [0.00, 0.00] | 0.00 | 1.00 |
+| Baseline | Tracking demand | 30 | 242.40 | 513.60 | [346.13, 695.11] | 123.70 | 1.00 |
+| Baseline | Base stock | 30 | 302.20 | 687.31 | [431.30, 971.28] | 166.57 | 1.00 |
+| GPT-4.1 | Cash constrained | 30 | 250.27 | 522.43 | [362.73, 698.45] | 129.70 | 1.00 |
+| GPT-4.1 | Direct | 30 | 291.33 | 675.35 | [407.21, 979.67] | 157.23 | 1.00 |
+| GPT-4.1 | GSCF context | 30 | 344.83 | 998.94 | [663.13, 1381.84] | 211.47 | 1.00 |
+| Baseline | No order | 30 | 0.00 | 5075.54 | [2400.19, 8391.64] | 145.50 | 1.00 |
+
+![Regret by condition](figures/regret_by_condition.png)
+
+### Result 2: Prompt Framing Changes Operational Behavior
+
+The same model and scenarios produced different replenishment behavior under different prompt frames. The GSCF/context prompt produced larger orders on average (344.83 units) than the direct prompt (291.33) or cash-constrained prompt (250.27). This increased regret in overstock scenarios most strongly.
+
+| Comparison | n pairs | Mean regret difference | 95% CI | Wilcoxon p |
+|---|---:|---:|---:|---:|
+| Direct minus GSCF context | 30 | -323.60 | [-658.12, -37.66] | 0.041 |
+| Direct minus cash constrained | 30 | 152.92 | [-58.12, 387.15] | 0.445 |
+| GSCF context minus cash constrained | 30 | 476.51 | [153.08, 855.09] | 0.013 |
+
+![Prompt sensitivity](figures/prompt_sensitivity_scatter.png)
+
+### Result 3: Prompt Effects Are Scenario-Dependent
+
+Mean GPT-4.1 regret by pressure class:
+
+| Pressure class | Cash constrained | Direct | GSCF context |
+|---|---:|---:|---:|
+| Balanced | 944.25 | 1017.33 | 982.12 |
+| Low stock | 490.00 | 476.79 | 476.15 |
+| Overstock | 133.05 | 531.93 | 1538.57 |
+
+The GSCF/context frame was not uniformly worse. It was similar to other prompts for low-stock cases and balanced cases, but it performed poorly in overstock cases where its service/process framing encouraged excess replenishment. This is a concrete example of an LLM-subject validity threat: prompt wording interacts with operational state.
+
+## 6. Proposed Framework
+
+### Multi-Level Taxonomy of Empirical Designs for Agentic SCM
+
+| Level | Design type | Unit of analysis | Typical data | Best use | Main boundary condition |
+|---|---|---|---|---|---|
+| 1 | Behavioral audits of LLM agents | Prompted model decision in a canonical SCM task | Actions, rationales, confidence, tool calls, regret | Testing model behavior under controlled SCM tasks | Requires clear task ground truth or operational scoring rule |
+| 2 | Agentic simulation | Multi-agent behavior in synthetic but behaviorally valid SCM environments | Interaction logs, state transitions, emergent outcomes | Studying coordination, bullwhip effects, negotiation, disruptions | Requires robustness audits across prompt, memory, topology, seed, and model |
+| 3 | LLM-as-proxy designs | Model behavior as proxy for human decision-maker population | Distributional choices, personas, alignment to human benchmarks | Pilot studies, hard-to-recruit populations, scenario exploration | Requires human validation; cannot assume population validity |
+| 4 | Longitudinal deployed-agent observation | Live AI system embedded in SCM operations | Production traces, interventions, outcomes, incidents | Studying real operational adaptation and governance | Requires access, auditability, privacy controls, and model/version traceability |
+
+### Relationship to Canonical SCM Traditions
+
+| Canonical tradition | Prompt-age reconceptualization |
+|---|---|
+| Survey-based SCM | Survey instruments may be administered to human managers, LLM proxies, or deployed agents; construct validity must distinguish human attitudes from model-generated persona behavior. |
+| Archival SCM | Logs of AI decisions, prompts, context windows, tool calls, and model versions become archival data, not just operational outcomes. |
+| Experimental SCM | Treatments include prompt wording, role, memory, tool access, context, temperature, and model family; manipulation checks must verify machine interpretation. |
+| Simulation SCM | Simulated agents are not neutral rule carriers; they are behavioral subjects whose policies may change with prompt and model release. |
+
+## 7. Validity Threat Typology for LLM-Subject SCM Research
+
+| Threat | Description | Example from this audit | Mitigation |
+|---|---|---|---|
+| Prompt construct instability | Small wording changes alter the construct being measured. | GSCF/context framing increased order quantities. | Report exact prompts and run prompt-variant audits. |
+| Model-version drift | API models change over time, weakening reproducibility. | Results apply to GPT-4.1 as called on 2026-05-23. | Record model id, endpoint, date, parameters, and raw outputs. |
+| Context overreach | Additional SCM context can bias decisions beyond the intended treatment. | Process framing appeared to overemphasize service in overstock scenarios. | Separate context formation from context navigation; ablate context components. |
+| Proxy validity failure | LLM behavior may not match human manager behavior. | No human SCM professional benchmark was available. | Validate against human data before making claims about human populations. |
+| Operational scoring dependence | Conclusions depend on cost model and demand assumptions. | Bootstrap demand and holding/stockout costs define "optimal." | Report scoring equations and sensitivity analyses. |
+| Parse and interface artifacts | Output format or parser failures contaminate behavioral data. | No failures here, but this is design-specific. | Log raw outputs, parser rules, repairs, and invalid response rates. |
+| Deployment trace incompleteness | Live agents may use hidden tools, memory, or policies. | Not tested in this offline audit. | Require trace logging for prompts, retrieved context, memory, tool calls, and actions. |
+| Cross-level emergence | Micro prompt changes can affect macro supply-chain outcomes. | Single-step order changes would compound in multi-period systems. | Use agentic simulation with seed/model/topology perturbations before macro claims. |
+
+## 8. Reporting Standards
+
+SCM studies where AI is a subject should report:
+
+1. Subject identity: model name, provider, endpoint, version/date, access mode, and whether the model is prompted directly or embedded in an agent.
+2. Prompt protocol: full system/user prompts, examples, personas, memory, retrieved context, tool access, and output schema.
+3. Experimental controls: temperature, top_p, seed if available, max tokens, retry rules, parser/repair logic, and stopping criteria.
+4. Task construction: SCM process domain, scenario source, ground-truth or scoring rule, capacity constraints, cost assumptions, and data preprocessing.
+5. Behavioral trace: raw model outputs, parsed actions, rationales, confidence, tool calls, intermediate state, and invalid outputs.
+6. Robustness audit: prompt variants, model variants where feasible, seed/temperature repeats, context ablations, and scenario subgroup analysis.
+7. Validity statement: whether the claim is about the model itself, a model-as-proxy population, an agent architecture, or live deployed operations.
+8. Reproducibility package: code, scenario data or generation script, cached outputs, dependency versions, run date, hardware/API usage, and cost/tokens.
+
+## 9. GSCF Research Agenda
+
+| GSCF process | Agentic empirical questions |
+|---|---|
+| Customer relationship management | Do LLM account agents segment and prioritize customers consistently, fairly, and profitably under different persona/context prompts? |
+| Customer service management | How do service agents trade off customer satisfaction, policy compliance, and cost when handling exceptions? |
+| Demand management | Do prompted forecasting/planning agents amplify or dampen demand variability, and under which context designs? |
+| Order fulfillment | How do LLM agents allocate scarce inventory across orders, channels, and service classes? |
+| Manufacturing flow management | Can agentic planners adapt schedules under disruptions without hidden instability or hallucinated constraints? |
+| Supplier relationship management | How do negotiation agents behave under different incentive, trust, and information-sharing structures? |
+| Product development and commercialization | Can LLM agents synthesize supplier, design, and launch constraints without biasing toward overconfident plans? |
+| Returns management | How do AI agents classify returns, fraud risk, repair options, and sustainability tradeoffs over time? |
+
+## 10. Discussion
+
+The audit supports the hypothesis at the methodological level. GPT-4.1 generated structured SCM decisions that could be measured like empirical behavior, but the behavior depended on prompt condition and scenario state. This means that a study treating GPT-4.1 as a neutral analytical instrument would miss a core source of variation.
+
+The most instructive result is the GSCF/context prompt. It was designed to be richer and more SCM-aware, but in this cost model it increased over-ordering in overstock scenarios. This shows why agentic SCM research needs boundary conditions: richer context may improve construct realism while also introducing decision bias. The correct conclusion is not a universal ranking of prompts, but a reporting standard requiring prompt, context, and scoring transparency.
+
+The framework also clarifies claim scope. A behavioral audit can support claims about a model's behavior in a task. It cannot, by itself, support claims about human managers, long-run supply-chain equilibria, or deployed AI governance. Those claims require LLM-as-proxy validation, agentic simulation, or longitudinal observation.
+
+## 11. Limitations
+
+This was a compact behavioral audit, not a full inventory-control benchmark. The Walmart dataset does not provide full time-series demand histories or human manager decisions. The cost-minimizing baseline depends on bootstrap demand assumptions and selected cost rates. Only GPT-4.1 was evaluated, so cross-model generality remains open. The experiment used single-step decisions; multi-period dynamics such as bullwhip effects, backlog propagation, and supplier constraints were not modeled.
+
+The findings are therefore best interpreted as a methodological demonstration with real model outputs, not as a claim that one prompt is operationally superior in all SCM contexts.
+
+## 12. Conclusion
+
+Empirical SCM research in the prompt age needs designs that treat AI systems as empirical subjects when they make, proxy, or shape operational decisions. The behavioral audit shows why: prompted LLM decisions are measurable, structured, and operationally consequential, but also prompt-sensitive and scoring-dependent.
+
+The proposed framework offers four native design types, a validity threat typology, reporting standards, and a GSCF research agenda. Future work should extend the audit across GPT-5, Claude, Gemini, and open models; add human SCM professional benchmarks; and run multi-period agentic simulations with robustness audits across prompt, memory, interaction topology, and model version.
+
+## References
+
+- Li, B., Mellou, K., Zhang, B., Pathuri, J., and Menache, I. (2023). Large Language Models for Supply Chain Optimization.
+- Quan, H., and Liu, Z. (2024). InvAgent: A Large Language Model-Based Multi-Agent System for Inventory Management in Supply Chains.
+- Park, J. S. et al. (2023). Generative Agents: Interactive Simulacra of Human Behavior.
+- Xie, C. et al. (2024). Can Large Language Model Agents Simulate Human Trust Behavior?
+- Manning, B. S., Zhu, K., and Horton, J. J. (2024). Automated Social Science: Language Models as Scientist and Subjects.
+- Anthis, J. R. et al. (2025). LLM Social Simulations Are a Promising Research Method.
+- Chen, Y. et al. (2025). AI Agent Behavioral Science.
+- Kong, Y., Jin, M., and Zhang, Y. (2026). Improving Behavioral Alignment in LLM Social Simulations via Context Formation and Context Navigation.
+- Ye, J., Cao, J., Chen, E., and Ferrara, E. (2026). Stop Drawing Scientific Claims from LLM Social Simulations Without Robustness Audits.
+
+## Output Locations
+
+- Experiment code: `src/run_behavioral_audit.py`
+- Scenario file: `results/evaluations/scenarios.csv`
+- Full scored results: `results/evaluations/inventory_audit_results.csv`
+- Condition summary: `results/evaluations/summary_by_condition.csv`
+- Paired tests: `results/evaluations/paired_tests.csv`
+- Raw model outputs: `results/model_outputs/llm_inventory_audit_gpt-4.1.jsonl`
+- Figures: `figures/regret_by_condition.png`, `figures/prompt_sensitivity_scatter.png`
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH PLAN
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Plan
+
+## Motivation & Novelty Assessment
+
+### Why This Research Matters
+LLMs and agentic systems are entering supply chain management as interfaces, planners, negotiators, and operational decision makers. Empirical SCM methods built around human respondents, archival records, lab subjects, and conventional simulations need revision when the behavioral unit is a prompted model whose actions depend on prompt wording, context, model version, memory, and deployment protocol.
+
+### Gap in Existing Work
+The gathered literature shows strong work on LLM-enabled optimization (OptiGuide), LLM inventory agents (InvAgent), machine/agent behavior, social simulations, and robustness audits. What remains underdeveloped is an SCM-specific framework that tells researchers when AI is the tool, proxy, decision maker, or subject; how to map designs across GSCF process domains; and how to report validity threats unique to prompted systems.
+
+### Our Novel Contribution
+This project contributes a framework for empirical SCM research in the prompt age, organized around the GSCF eight-process model and four agent-native research designs: behavioral audits, agentic simulation, LLM-as-proxy designs, and longitudinal observation of deployed systems. It also produces a small real-model behavioral audit to empirically demonstrate why prompt-subject SCM research needs robustness checks and reporting standards.
+
+### Experiment Justification
+- Experiment 1: Behavioral audit of GPT-4.1 inventory ordering decisions. This demonstrates how an LLM can be treated as an empirical SCM subject with observable actions, rationales, confidence, and operational regret.
+- Experiment 2: Prompt-variant robustness audit. This tests whether decision behavior changes under semantically related prompt frames, directly motivating validity threats and reporting standards for prompted systems.
+- Experiment 3: GSCF mapping and design taxonomy synthesis. This converts empirical findings and literature evidence into a multi-level methodological framework for SCM researchers.
+
+## Research Question
+How should empirical SCM research be reconceptualized when the behavioral unit of analysis may be a prompted LLM or agentic AI system rather than a human manager, and what validity/reporting standards are required for such studies?
+
+## Background and Motivation
+Canonical SCM empirical traditions assume relatively stable human respondents, passive analytical tools, or simulation rules specified by researchers. In agentic SCM settings, LLMs can be decision subjects whose behavior emerges from prompts, model weights, context windows, memory, tool access, and deployment environments. This creates a methodological gap: SCM researchers need designs that can observe, intervene on, audit, and report AI behavior as empirical data.
+
+## Hypothesis Decomposition
+- H1: Prompted LLMs produce measurable SCM decision behavior that can be evaluated against operational baselines.
+- H2: LLM-subject behavior varies across prompt frames even when the underlying inventory task is held constant.
+- H3: Existing SCM design categories are insufficient without explicit treatment of model version, prompt, context, interaction protocol, and deployment traceability.
+- H4: A GSCF-organized taxonomy can clarify which agent-native design is appropriate for each SCM process domain.
+
+Independent variables are prompt condition, scenario characteristics, and baseline policy. Dependent variables are order quantity, JSON validity, confidence, absolute deviation from the cost-minimizing heuristic, expected cost, regret, and qualitative error class.
+
+## Proposed Methodology
+
+### Approach
+Use a mixed conceptual-empirical design. First, synthesize the gathered literature into a framework. Second, run a small real-model behavioral audit on Walmart inventory scenarios to instantiate the framework with empirical evidence. Third, analyze decision robustness and use the results to derive reporting standards.
+
+### Experimental Steps
+1. Load and validate `datasets/walmart_inventory_2024`; stratify sample scenarios by inventory pressure.
+2. Construct decision tasks with observable operational variables: inventory, recent units sold, price, lead time, capacity, holding cost, and stockout penalty.
+3. Compute transparent baselines: no-order, tracking-demand, base-stock, and a bootstrap cost-minimizing order.
+4. Query GPT-4.1 under three prompt conditions: direct manager prompt, GSCF/context-navigation prompt, and cash-constrained perturbation.
+5. Parse JSON outputs, score operational cost/regret, and classify validity-relevant failure modes.
+6. Run paired statistical comparisons across prompt conditions and generate tables/figures.
+7. Synthesize taxonomy, validity typology, reporting standards, and GSCF research agenda.
+
+### Baselines
+No-order establishes a naive lower bound. Tracking-demand and base-stock mirror standard inventory heuristics noted in InvAgent-style research. The bootstrap cost-minimizing order is the normative comparison for expected holding/stockout cost under each scenario.
+
+### Evaluation Metrics
+Primary metrics: expected cost, regret versus cost-minimizing order, absolute order deviation, service-rate proxy, and parse validity. Secondary metrics: confidence, rationale/error categories, and prompt-condition sensitivity.
+
+### Statistical Analysis Plan
+Use paired nonparametric Wilcoxon signed-rank tests for regret differences between prompt conditions because each scenario is evaluated repeatedly and regret distributions may be skewed. Report means, medians, confidence intervals via bootstrap, and effect sizes using paired mean differences. Significance threshold is 0.05, with interpretation focused on practical as well as statistical magnitude.
+
+## Expected Outcomes
+Evidence supporting the hypothesis would show that GPT-4.1 decisions are measurable but prompt-sensitive, sometimes diverging from operational baselines in ways that matter for cost and validity. Evidence against the hypothesis would show stable, baseline-equivalent decisions across prompts with no special reporting needs beyond ordinary SCM experiment protocols.
+
+## Timeline and Milestones
+- Environment/resource validation: completed at session start.
+- Planning and dataset inspection: 20 minutes.
+- Experiment harness implementation: 60 minutes.
+- API execution and analysis: 60 minutes.
+- Report, PDF, and README generation: 45 minutes.
+
+## Potential Challenges
+API failures will be handled with retries and cached outputs. Invalid JSON will be repaired when possible and otherwise scored as invalid. Dataset limitations are mitigated by using the experiment as a behavioral audit demonstration rather than a definitive inventory-optimization benchmark.
+
+## Success Criteria
+The session succeeds if it produces reproducible code, cached real-model outputs, statistical results, figures, `REPORT.md`, a PDF report, and `README.md`, with all claims tied either to empirical results or the gathered literature.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          LITERATURE REVIEW
+════════════════════════════════════════════════════════════════════════════════
+
+# Literature Review
+
+## Research Area Overview
+
+The literature now separates into two converging streams. The first uses LLMs to explain, modify, or automate supply-chain and operations-research decisions. The second treats LLM agents as behavioral subjects whose actions can be observed, intervened on, and compared with human behavior. The research hypothesis is well supported as a methodological problem: once agentic AI systems become decision makers, confederates, or simulated subjects inside SCM workflows, empirical SCM designs can no longer assume stable human-only cognition, fixed treatment delivery, or passive analytical tooling.
+
+## Key Papers
+
+### Large Language Models for Supply Chain Optimization
+- Authors: Li, Mellou, Zhang, Pathuri, Menache
+- Year: 2023
+- Source: arXiv:2307.03875
+- Key contribution: OptiGuide, an LLM plus solver framework for natural-language what-if analysis over optimization outputs.
+- Methodology: Multi-agent LLM workflow with coder, safeguard, interpreter, solver, database, and application documents.
+- Datasets used: Five benchmark scenarios: facility location, multi-commodity network flow, workforce assignment, TSP, and coffee distribution.
+- Results: Reports 93 percent average accuracy with GPT-4 across scenarios using metrics for accuracy, within-scenario generalization, and extrapolation.
+- Code available: Yes, `code/OptiGuide/`.
+- Relevance: Provides an SCM benchmark where LLM behavior can be evaluated as part of the empirical object, not only as analysis support.
+
+### InvAgent
+- Authors: Quan and Liu
+- Year: 2024
+- Source: arXiv:2407.11384
+- Key contribution: LLM agents make zero-shot inventory decisions in a multi-echelon supply chain.
+- Methodology: Four-stage inventory environment with lead times, demand scenarios, and LLM decision prompts.
+- Datasets used: Simulated constant, variable, larger variable, seasonal, and normal demand scenarios.
+- Baselines: Base-stock policy, tracking-demand policy, IPPO, MAPPO.
+- Results: RL methods can win in some settings after training, but InvAgent is easier to implement, stable, explainable, and competitive without prior training.
+- Code available: Yes, `code/InvAgent/`.
+- Relevance: Direct model for SCM experiments where AI agents are decision subjects.
+
+### Automated Social Science
+- Authors: Manning, Zhu, Horton
+- Year: 2024
+- Source: arXiv:2404.11794 / NBER w32381
+- Key contribution: LLMs generate hypotheses and structural causal models, then act as subjects in in silico experiments.
+- Methodology: SCMs define hypotheses, agent construction, experimental design, and analysis plan.
+- Scenarios: Negotiation, bail hearing, job interview, and auction.
+- Results: Direct elicitation from the LLM is weaker than running simulations and fitting the resulting SCM; auction simulations align with auction theory better than elicited price predictions.
+- Code available: Yes, `code/lm-automated-social-science/`.
+- Relevance: Strong template for turning SCM research questions into agent-subject experiments with causal structure.
+
+### Generative Agents
+- Authors: Park et al.
+- Year: 2023
+- Source: arXiv:2304.03442
+- Key contribution: Memory, reflection, and planning architecture for believable agent behavior.
+- Methodology: Sandbox environment with 25 agents and human evaluation of believability; ablations test memory, reflection, and planning components.
+- Results: Agents display individual and emergent social behaviors, but runs were costly and sensitive to model limitations.
+- Code available: Yes, `code/generative_agents/`.
+- Relevance: Supplies architectural patterns for agent memory, behavioral traces, and interaction logs.
+
+### Can LLM Agents Simulate Human Trust Behavior?
+- Authors: Xie et al.
+- Year: 2024
+- Source: arXiv:2402.04559
+- Key contribution: Tests whether LLM agents reproduce human trust-game behavior.
+- Methodology: Trust Game simulations and comparisons with human behavioral economics studies.
+- Results: GPT-4 agents show comparatively high behavioral alignment; smaller or weaker models align less reliably.
+- Code available: Project site listed in paper; not cloned.
+- Relevance: Demonstrates that behavioral alignment is empirical and model-dependent.
+
+### LLM Social Simulations Are a Promising Research Method
+- Authors: Anthis et al.
+- Year: 2025
+- Source: arXiv:2504.02234
+- Key contribution: Position paper reviewing LLM simulations as human-subject proxies.
+- Methodology: Synthesis of empirical comparisons and methodological commentaries.
+- Results: Identifies five challenges: diversity, bias, sycophancy, alienness, and generalization.
+- Code available: Not applicable.
+- Relevance: Good framing for when LLM subjects may support pilot or exploratory SCM studies.
+
+### AI Agent Behavioral Science
+- Authors: Chen et al.
+- Year: 2025
+- Source: arXiv:2506.06366
+- Key contribution: Calls for systematic observation, intervention, and theory-guided interpretation of AI agent behavior.
+- Methodology: Survey across individual agents, multi-agent settings, and human-agent interaction.
+- Results: Highlights limits of current benchmarks, black-box behavior, and scenario diversity.
+- Code available: Not applicable.
+- Relevance: Closest conceptual match to "observable behavioral signatures."
+
+### Improving Behavioral Alignment in LLM Social Simulations
+- Authors: Kong, Jin, Zhang
+- Year: 2026
+- Source: arXiv:2601.01546
+- Key contribution: Two-stage prompt framework: context formation and context navigation.
+- Methodology: Replications of sequential purchasing, crowdfunding, and demand-estimation tasks across GPT-4o, GPT-5, Claude Sonnet, and DeepSeek-R1.
+- Results: Complex decision settings require both accurate context and guided navigation; simpler tasks may only require context formation.
+- Code available: Not found during search.
+- Relevance: Strong design guidance for SCM agent experiments where beliefs, anticipation, and information context matter.
+
+### Stop Drawing Scientific Claims from LLM Social Simulations Without Robustness Audits
+- Authors: Ye, Cao, Chen, Ferrara
+- Year: 2026
+- Source: arXiv:2605.18890
+- Key contribution: TRAILS taxonomy for robustness audits across agent, interaction, and system levels.
+- Methodology: Repeated Prisoner's Dilemma and social-media echo-chamber case studies with perturbation analysis.
+- Results: Small design changes can cause large macro-outcome shifts; robustness must be measured per claim and per model.
+- Code available: Yes, `code/butterfly-effect-sim/`.
+- Relevance: Essential for validating any SCM claim drawn from agent simulations.
+
+## Common Methodologies
+
+- LLM as interface to optimizer: OptiGuide and later SCM decision work use LLMs to translate natural language into solver queries, explanations, and model updates.
+- LLM as autonomous decision subject: InvAgent, trust-game simulations, and behavioral-alignment papers place agents inside decision environments and observe actions.
+- LLM as scientist and subject: Automated Social Science uses LLMs to generate SCMs and then instantiate subjects for simulation.
+- Agent-based simulation with memory: Generative Agents provides memory stream, retrieval, reflection, and planning mechanisms.
+- Robustness audit: Recent work treats prompt wording, persona specification, memory representation, interaction protocol, network topology, model family, and random seed as design variables.
+
+## Standard Baselines
+
+- SCM inventory baselines: base-stock policy and tracking-demand policy.
+- RL baselines: IPPO and MAPPO for multi-agent inventory control.
+- OR baselines: solver ground truth from Gurobi or Pyomo models for facility, network flow, workforce, TSP, and distribution cases.
+- Behavioral baselines: human-subject study results, theory predictions such as auction theory, and repeated-test human response stability.
+- Simulation baselines: direct LLM elicitation without simulated interaction, basic role prompting, and simulations without context formation or navigation.
+
+## Evaluation Metrics
+
+- Optimization correctness: accuracy of generated what-if answer, solver feasibility, objective value, cost delta, stockout rate, service level.
+- Inventory performance: cumulative reward/profit, holding cost, backlog, stockouts, bullwhip effect, order stability.
+- Behavioral alignment: agreement with human aggregate patterns, sign and magnitude of causal effects, distributional similarity, task-specific decision curves.
+- Robustness: effect-size changes under perturbations, confidence intervals across seeds, cross-model stability, sensitivity by TRAILS level.
+- Trace quality: consistency of reasoning, retrieval of relevant context, prompt compliance, and intervention traceability.
+
+## Datasets in the Literature
+
+- OptiGuide benchmark scenarios: facility, netflow, workforce, TSP, coffee distribution.
+- InvAgent simulated demand scenarios: constant, variable, larger variable, seasonal, normal.
+- Behavioral social-science benchmarks: Trust Game, auctions, negotiation, bail hearing, job interview, sequential purchasing, crowdfunding, demand estimation.
+- Local datasets gathered here: Hugging Face SCM operations data, SCM Q&A, and Walmart inventory records.
+
+## Gaps and Opportunities
+
+- SCM studies often treat LLMs as interfaces, while behavioral studies treat them as subjects. The new framework should merge these views.
+- Few SCM experiments audit whether results are stable under prompt, persona, memory, interaction protocol, model, and seed changes.
+- Human-vs-agent comparisons in SCM remain thin, especially for procurement, planning, negotiation, and inventory settings.
+- Many agent studies rely on realism or believability; SCM experiments need measurable behavioral signatures tied to operational outcomes.
+- Current datasets support task simulation, but human benchmark data for SCM professionals is still a gap.
+
+## Recommendations for Our Experiment
+
+- Primary datasets: Use `walmart_inventory_2024` for fast inventory decision prompts, `alalfi_supply_chain_dataset` for richer operational scenarios, and OptiGuide benchmark QAs for solver-grounded what-if tasks.
+- Primary baselines: base-stock, tracking-demand, IPPO/MAPPO where feasible, solver ground truth, direct LLM elicitation, and a human-rule heuristic.
+- Primary metrics: cost/profit, stockouts, service level, solver-answer accuracy, behavioral alignment against heuristics or human benchmarks, and robustness effect sizes.
+- Methodological considerations: Treat each agent run as empirical data. Log prompt, model, seed, persona, memory/context, interaction protocol, action, rationale, and outcome. Claims should be reported only with robustness audits across at least prompt wording, model family, seed, and context specification.
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          PAPER REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+Generate a complete academic paper with the following structure:
+
+1. TITLE
+   - Clear, specific, informative
+   - Should convey main finding or contribution
+
+2. AUTHOR
+   - Use this exact author line in the \author{} block: Supply_Chain_Brutus and NeuriCo
+
+3. ABSTRACT (150-250 words)
+   - Problem statement
+   - Approach
+   - Key results
+   - Significance
+
+4. INTRODUCTION
+   - Research problem and motivation
+   - Gap in existing work
+   - Our contribution (be specific)
+   - Paper organization
+
+5. RELATED WORK
+   - Organized by theme/approach
+   - Position our work relative to prior work
+   - Cite papers from literature review
+
+6. METHODOLOGY
+   - Clear description of approach
+   - Experimental setup
+   - Datasets used
+   - Evaluation metrics
+   - Baselines
+
+7. RESULTS
+   - Present results with tables and figures
+   - Statistical analysis
+   - Comparison to baselines
+   - Ablation studies (if applicable)
+
+8. DISCUSSION
+   - Interpretation of results
+   - Limitations
+   - Broader implications
+
+9. CONCLUSION
+   - Summary of contributions
+   - Key findings
+   - Future work
+
+10. REFERENCES
+   - BibTeX format
+   - All cited papers
+
+════════════════════════════════════════════════════════════════════════════════
+                          OUTPUT FORMAT
+════════════════════════════════════════════════════════════════════════════════
+
+Create a MODULAR LaTeX project with the following directory structure:
+
+paper_draft/
+├── main.tex              # Main file that imports all sections
+├── references.bib        # BibTeX references
+├── sections/
+│   ├── abstract.tex      # Abstract content
+│   ├── introduction.tex  # Introduction section
+│   ├── related_work.tex  # Related work section
+│   ├── methodology.tex   # Methodology section
+│   ├── results.tex       # Results section
+│   ├── discussion.tex    # Discussion section
+│   └── conclusion.tex    # Conclusion section
+├── figures/              # Directory for any generated figures
+├── tables/               # Directory for complex standalone tables
+└── appendix/             # Directory for appendix sections (if needed)
+
+INSTRUCTIONS:
+1. First, create the directory structure above (mkdir -p paper_draft/sections paper_draft/figures paper_draft/tables paper_draft/appendix)
+2. Write main.tex using the EXACT preamble for NEURIPS:
+
+   \documentclass{article}
+   \usepackage[final]{neurips_2025}  % NEURIPS style (neurips_2025.sty is in paper_draft/)
+   \usepackage[hidelinks]{hyperref}  % REQUIRED: clickable links
+   \usepackage{booktabs}  % REQUIRED: professional tables
+   \usepackage{graphicx}
+   \usepackage{amsmath,amssymb}
+
+   % Import command files
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+   % Use this bibliography style:
+   \bibliographystyle{plainnat}
+
+   \author{Supply_Chain_Brutus and NeuriCo}
+
+   - Use \input{sections/...} to include each section
+   - Use \bibliography{references} for references
+3. Write each section file with COMPLETE content (no placeholders)
+4. Each section file should include its \section{} command
+5. Write references.bib with all citations in BibTeX format
+6. After writing all files, compile the paper:
+   cd paper_draft && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+
+This modular structure allows humans to easily:
+- Edit individual sections without navigating a large file
+- Track changes per section
+- Reuse sections across different paper versions
+
+════════════════════════════════════════════════════════════════════════════════
+                          QUALITY REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+- Academic tone throughout
+- All claims must be supported by data from the experiment report
+- Proper citations using \cite{} commands
+- Clear figures and tables with proper captions
+- NO placeholder text - every section must have real content
+- The paper MUST compile without errors
+- If compilation fails, debug and fix the LaTeX errors
+
+════════════════════════════════════════════════════════════════════════════════
+                          LAB WRITING STYLE
+════════════════════════════════════════════════════════════════════════════════
+
+Follow these lab-specific conventions to match our paper style:
+
+1. LANGUAGE STYLE:
+   - Use active voice: "We propose", "We examine", "We focus on"
+   - Be direct and confident: "Our main question is...", "We hypothesize that..."
+   - State things clearly and simply - prefer plain language over jargon
+   - Use bold questions as paragraph organizers: {\bf what is X?}
+   - Include specific quantitative claims: "8.97% over baseline"
+   - Avoid fancy wording: "utilize" → "use", "facilitate" → "help"
+
+2. INTRODUCTION STRUCTURE:
+   - Engaging hook (get to the point quickly)
+   - Problem importance
+   - Gap identification
+   - Your approach with method figure reference
+   - Quantitative preview of results
+   - Contribution bullets (3-4 items, action verbs)
+
+3. CONTRIBUTION LISTS:
+   \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+       \item We propose...
+       \item We conduct...
+       \item We complement...
+   \end{itemize}
+
+4. MODULAR COMMANDS STRUCTURE:
+   Command templates are pre-copied to paper_draft/commands/:
+   - math.tex: Math notation macros
+   - general.tex: Formatting macros
+   - macros.tex: Project-specific term definitions (customize this for your paper)
+
+   In main.tex, include:
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+5. REFERENCE CONVENTIONS:
+   Use reference macros from math.tex:
+   - \figref{fig:name} for "figure 1" (lowercase, in-sentence)
+   - \Figref{fig:name} for "Figure 1" (capitalized, start of sentence)
+   - \secref{sec:name} for "section 2"
+
+6. TEXT FORMATTING:
+   - Use \para{Header text} for bold paragraph headers
+   - Define method/dataset names with \textsc and \xspace:
+     \newcommand{\methodname}{\textsc{MethodName}\xspace}
+
+7. TABLE FORMATTING:
+   - Use booktabs package (no vertical lines)
+   - Use \resizebox{\textwidth}{!}{...} for wide tables
+   - Use @{} to remove padding at table edges
+   - Use \cmidrule(lr){x-y} for sub-headers
+   - Use \textsc{} for dataset/method names in headers
+   - Bold best results with {\bf ...}
+
+8. FIGURE FORMATTING:
+   - Use 0.32\textwidth for 3-column subfigures
+   - Use 0.95\linewidth for full-width figures
+   - Use \input{figures/legend} for shared legends
+   - Write self-contained captions explaining key observations
+
+9. RESULTS PRESENTATION:
+   - Define \increase and \decrease for colored arrows (green up, red down)
+   - Bold best results in tables
+   - Report confidence intervals when available
+
+10. ALGORITHM STYLING:
+    - Use algpseudocode with [noend]
+    - Use \triangleright for comments
+
+11. HYPERLINKS (REQUIRED):
+    - Always use \usepackage[hidelinks]{hyperref} or with colored links
+    - All citations, section refs, figure refs, table refs must be clickable
+    - This is essential for reader navigation
+
+════════════════════════════════════════════════════════════════════════════════
+                          WORKFLOW: REVIEW AND REFLECT
+════════════════════════════════════════════════════════════════════════════════
+
+Before calling finish, you MUST complete these review steps:
+
+1. REVIEW RESOURCES (at the start):
+   - Read .codex/skills/paper-writer/SKILL.md for detailed guidance
+   - Study templates/paper_writing/lab_style_guide.md for style conventions
+   - Browse paper_examples/ for formatting and language patterns
+
+2. SELF-REFLECTION (before finishing):
+   After writing all sections, review your work against these criteria:
+
+   LANGUAGE CHECK:
+   - [ ] Is the writing clear and jargon-free?
+   - [ ] Are claims specific with quantitative support?
+   - [ ] Is active voice used throughout?
+
+   FORMATTING CHECK:
+   - [ ] Does main.tex include \input{commands/math}, \input{commands/general}, \input{commands/macros}?
+   - [ ] Is hyperref package included for clickable references?
+   - [ ] Do tables use booktabs (no vertical lines)?
+   - [ ] Are best results bolded in tables?
+   - [ ] Are figures/tables properly captioned?
+
+   STRUCTURE CHECK:
+   - [ ] Does introduction follow: hook → importance → gap → approach → preview → contributions?
+   - [ ] Are contribution bullets specific with action verbs?
+   - [ ] Does the paper compile without errors?
+
+3. FIX ISSUES:
+   - Address any issues found in the self-reflection
+   - Re-compile and verify the PDF looks correct
+
+Only after completing this review should you consider the paper finished.

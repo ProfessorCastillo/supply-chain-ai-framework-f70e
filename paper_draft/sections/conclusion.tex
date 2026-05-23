@@ -1,0 +1,8 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We studied how empirical SCM should change when the behavioral unit may be a prompted LLM or agentic AI system. The \promptaudit experiment shows why this matters. \gptfourone produced valid, parseable inventory decisions in all 90 calls, but prompt framing changed order quantities and expected-cost regret. Mean regret ranged from 522.43 under a cash-constrained prompt to 998.94 under a \gscf context prompt, and paired tests confirmed significant regret differences involving the \gscf condition.
+
+The main takeaway is methodological: AI systems inside SCM studies must be reported as empirical subjects when they make, proxy, or shape operational decisions. Researchers should disclose prompts, model versions, scenario construction, parser rules, robustness checks, and scoring assumptions with the same seriousness that they already give to sampling, measurement, and identification.
+
+Future work should extend this audit across GPT-5, Claude, Gemini, and open models; add human SCM professional benchmarks; and run multi-period agentic simulations that test bullwhip effects, supplier constraints, memory, topology, and model-version drift. These extensions will determine when LLM-subject findings remain local task audits and when they can support broader claims about supply-chain behavior.
