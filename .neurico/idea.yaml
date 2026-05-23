@@ -1,0 +1,54 @@
+idea:
+  title: 'Empirical Supply Chain Research in the Prompt Age: A New Framework for an
+    Agentic Research Environment'
+  domain: artificial_intelligence
+  hypothesis: 'The proliferation of large language models and agentic AI systems invalidates
+    key assumptions underlying traditional empirical SCM research designs, necessitating
+    a new methodological framework that treats AI agents as empirical subjects with
+    observable behavioral signatures rather than merely analytical instruments.
+
+    '
+  background:
+    description: "Conceptual development piece proposing a new model of empirical\
+      \ supply chain management research suited to the prompt age \u2014 an era in\
+      \ which LLMs and agentic AI systems are simultaneously tools, proxies, decision-makers,\
+      \ and subjects of study. The paper argues that canonical empirical traditions\
+      \ in SCM (survey-based, archival, experimental, simulation) require reconceptualization\
+      \ when the behavioral unit of analysis may be a prompted model rather than a\
+      \ human manager. Drawing on the machine behavior paradigm (Rahwan et al., 2019)\
+      \ and the GSCF eight-process model as an organizing architecture, the paper\
+      \ proposes a taxonomy of empirical research designs native to agentic supply\
+      \ chain contexts: (1) behavioral audits of LLM agents in canonical SCM decision\
+      \ tasks, (2) agentic simulation with synthetic but behaviorally valid supply\
+      \ chain environments, (3) LLM-as-proxy designs for human decision-maker populations,\
+      \ and (4) longitudinal observation of deployed agentic systems in live supply\
+      \ chain operations. The paper identifies boundary conditions for each design\
+      \ type, discusses threats to validity specific to prompted systems, and proposes\
+      \ reporting standards for SCM research in which AI is the subject rather than\
+      \ the tool.\n"
+    papers: []
+  expected_outputs:
+  - type: report
+    format: pdf
+    description: 'A multi-level taxonomy of empirical research designs for agentic
+      SCM contexts, a validity threat typology specific to LLM-subject research, proposed
+      reporting standards, and a research agenda mapping open questions across GSCF
+      process domains.
+
+      '
+  metadata:
+    author: Supply_Chain_Brutus
+    tags:
+    - supply-chain
+    - machine-behavior
+    - agentic-ai
+    - empirical-methods
+    - llm
+    - gscf
+    - conceptual-development
+    priority: high
+    idea_id: empirical_supply_chain_researc_20260523_151127_6c794ae1
+    created_at: '2026-05-23T15:11:27.797660'
+    status: submitted
+    github_repo_name: supply-chain-ai-framework-f70e
+    github_repo_url: https://github.com/ProfessorCastillo/supply-chain-ai-framework-f70e
